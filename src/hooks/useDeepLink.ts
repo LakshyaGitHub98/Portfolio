@@ -1,73 +1,25 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
-const SECTION_IDS = ["hero", "about", "engineering", "stack", "projects", "experience", "contact"] as const;
-
-function readHash(): string {
-  if (typeof window === "undefined") return "";
-  return window.location.hash.replace(/^#\/?/, "");
-}
-
-function writeHash(hash: string) {
-  if (typeof window === "undefined") return;
-  window.history.replaceState(null, "", `${window.location.pathname}#${hash}`);
-}
+import { useEffect } from "react";
 
 export function useDeepLink() {
-  const initialized = useRef(false);
-
-  // On load: read hash and scroll to section
   useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-
-    const hash = readHash();
-    if (!hash) return;
-
-    const parts = hash.split("/");
-    const sectionId = parts[0];
-
-    if (SECTION_IDS.includes(sectionId as typeof SECTION_IDS[number])) {
-      requestAnimationFrame(() => {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
-
-        if (sectionId === "projects" && parts.length >= 3) {
-          window.dispatchEvent(
-            new CustomEvent("deep-link-tab", {
-              detail: { slug: parts[1], tab: parts[2] },
-            })
-          );
-        }
-      });
+    let frame = 0;
+    function navigate() {
+      cancelAnimationFrame(frame);
+      const [section, slug] = window.location.hash.replace(/^#\/?/, "").split("/");
+      if (section !== "projects" || !slug) return;
+      const card = document.getElementById(`project-${slug}`);
+      if (!card) return;
+      const details = card.querySelector<HTMLDetailsElement>("details.case-study");
+      if (details) details.open = true;
+      frame = requestAnimationFrame(() => card.scrollIntoView({ block: "start", behavior: "instant" }));
     }
-  }, []);
-
-  // On scroll: update hash to current section
-  useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-
-    const onScroll = () => {
-      clearTimeout(timeout);
-      timeout = setTimeout(() => {
-        let active = "hero";
-        for (const id of SECTION_IDS) {
-          const el = document.getElementById(id);
-          if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.5) {
-            active = id;
-          }
-        }
-        const current = readHash().split("/")[0];
-        if (current !== active) {
-          writeHash(active);
-        }
-      }, 150);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
+    navigate();
+    window.addEventListener("hashchange", navigate);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      clearTimeout(timeout);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", navigate);
     };
   }, []);
 }

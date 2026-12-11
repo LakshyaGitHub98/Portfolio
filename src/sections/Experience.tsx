@@ -8,10 +8,10 @@ export default function Experience() {
       <div className="max-w-6xl mx-auto px-6">
         <h2>Experience</h2>
 
-        <div className="mt-12 max-w-lg">
+        <div className="mt-10 grid gap-x-12 gap-y-2 border-t border-steel pt-6 md:max-w-3xl md:grid-cols-[10rem_1fr]">
           <p className="font-mono text-sm text-fog">{experience.period}</p>
-          <h3 className="mt-2 text-bone">{experience.role}</h3>
-          <p className="mt-1 text-fog">
+          <h3 className="text-bone text-2xl">{experience.role}</h3>
+          <p className="text-fog md:col-start-2">
             <a
               href={experience.companyUrl}
               target="_blank"
@@ -21,7 +21,7 @@ export default function Experience() {
               {experience.company}
             </a>
           </p>
-          <p className="mt-4 text-fog leading-relaxed">
+          <p className="mt-2 text-fog leading-relaxed md:col-start-2">
             {experience.description}
           </p>
         </div>

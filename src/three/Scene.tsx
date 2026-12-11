@@ -1,83 +1,68 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
-import * as THREE from "three";
-import { useViewportSize } from "@/hooks/useViewportSize";
-import BackgroundParticles from "./BackgroundParticles";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Core from "./Core";
 import Lights from "./Lights";
 import Modules from "./Modules";
 
-function DemandTrigger({ progress }: { progress: number }) {
-  const { invalidate } = useThree();
-  useEffect(() => {
-    invalidate();
-  }, [progress, invalidate]);
-  useEffect(() => {
-    const onPointerMove = () => invalidate();
-    window.addEventListener("pointermove", onPointerMove);
-    return () => window.removeEventListener("pointermove", onPointerMove);
-  }, [invalidate]);
-  return null;
-}
-
-function CameraRig({ progress }: { progress: number }) {
+function ScrollRig() {
   const { camera, invalidate } = useThree();
-  const targetZ = useRef(5);
-  const reducedMotion = useRef(false);
+  const [progress, setProgress] = useState(0);
 
-  if (typeof window !== "undefined") {
-    reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const trigger = ScrollTrigger.create({
+      trigger: "#story",
+      start: "top top",
+      endTrigger: "#projects",
+      end: "center center",
+      onUpdate: ({ progress }) => setProgress(progress),
+    });
+    setProgress(trigger.progress);
+    return () => trigger.kill();
+  }, []);
+
+  useEffect(() => { invalidate(); }, [invalidate, progress]);
 
   useFrame(() => {
-    if (reducedMotion.current) {
-      camera.position.set(0, 0, 5);
-      camera.lookAt(0, 0, 0);
-      return;
-    }
-    const p = progress;
-    let z: number;
-    if (p < 0.15) z = THREE.MathUtils.lerp(5, 2, p / 0.15);
-    else if (p < 0.45) z = 2;
-    else if (p < 0.75) z = THREE.MathUtils.lerp(2, 4, (p - 0.45) / 0.3);
-    else z = THREE.MathUtils.lerp(4, 5, (p - 0.75) / 0.25);
-    const y = p < 0.25 ? THREE.MathUtils.lerp(0, -0.3, p / 0.25) : p < 0.5 ? THREE.MathUtils.lerp(-0.3, 0, (p - 0.25) / 0.25) : 0;
-    const prevZ = targetZ.current;
-    const prevY = camera.position.y;
-    targetZ.current = THREE.MathUtils.lerp(targetZ.current, z, 0.06);
-    camera.position.z = targetZ.current;
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, y, 0.06);
-    camera.lookAt(0, 0, 0);
-    if (Math.abs(targetZ.current - prevZ) > 0.0001 || Math.abs(camera.position.y - prevY) > 0.0001) {
-      invalidate();
-    }
+    camera.position.z = 6.8 + 1.8 * progress;
   });
-  return null;
+
+  return (
+    <>
+      <Core scrollProgress={0.45 * progress} particleCount={400} />
+      <Modules scrollProgress={0.45 * progress} />
+    </>
+  );
 }
 
-type Props = {
-  scrollProgress?: number;
-};
+export default function Scene() {
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
 
-export default function Scene({ scrollProgress = 0 }: Props) {
-  const { particleCount, bgParticleCount, dpr } = useViewportSize();
+  useEffect(() => {
+    const element = container.current;
+    const onLost = () => setFailed(true);
+    element?.addEventListener("webglcontextlost", onLost, true);
+    return () => element?.removeEventListener("webglcontextlost", onLost, true);
+  }, []);
+
+  if (failed) return null;
+
   return (
-    <div className="fixed inset-0 -z-10 pointer-events-none" aria-hidden="true">
-      <Canvas
-        dpr={dpr}
-        camera={{ position: [0, 0, 5], fov: 45, near: 0.1, far: 50 }}
-        gl={{ antialias: true, alpha: false }}
-        style={{ background: "#050505" }}
-        frameloop="demand"
-      >
-        <DemandTrigger progress={scrollProgress} />
-        <CameraRig progress={scrollProgress} />
+    <div ref={container} className="story-canvas" data-ready={ready}>
+      <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 6.8], fov: 45 }}
+        fallback={null} gl={{ antialias: true, alpha: false }} frameloop="demand"
+        style={{ background: "#100e0d" }} onCreated={({ gl }) => {
+          gl.setClearColor("#100e0d");
+          setReady(true);
+        }}>
         <Lights />
-        <BackgroundParticles count={bgParticleCount} />
-        <Core scrollProgress={scrollProgress} particleCount={particleCount} />
-        <Modules scrollProgress={scrollProgress} />
+        <ScrollRig />
       </Canvas>
     </div>
   );
