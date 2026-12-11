@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2",
+  weight: "600",
   variable: "--font-display",
   display: "swap",
 });
@@ -45,20 +45,27 @@ const ibmPlexMonoMedium = localFont({
   display: "swap",
 });
 
+const portfolioUrl = "https://lakshyagithub98.github.io/Portfolio/";
+const socialImage = `${portfolioUrl}profile.webp`;
+
 export const metadata: Metadata = {
   title: "Lakshya | AI & Automation Engineer",
   description:
     "AI & Automation Engineer building intelligent platforms and automation systems that turn repetitive work into software that gets things done.",
-  metadataBase: new URL("https://lakshya.dev"),
+  metadataBase: new URL(portfolioUrl),
+  alternates: { canonical: portfolioUrl },
   openGraph: {
     title: "Lakshya | AI & Automation Engineer",
     description:
       "AI & Automation Engineer building intelligent platforms and automation systems.",
     type: "website",
+    url: portfolioUrl,
+    images: [{ url: socialImage, width: 560, height: 560, alt: "Lakshya" }],
     locale: "en_US",
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
+    images: [socialImage],
     title: "Lakshya | AI & Automation Engineer",
     description:
       "AI & Automation Engineer building intelligent platforms and automation systems.",
@@ -70,7 +77,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050505",
+  themeColor: "#12110f",
   width: "device-width",
   initialScale: 1,
 };

@@ -7,15 +7,14 @@ export default function About() {
         <h2>About</h2>
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <p className="text-fog text-lg leading-relaxed max-w-[65ch]">
-            I build software at the intersection of AI, automation and
-            engineering. From intelligent platforms to automated workflows, I turn
-            repetitive and frustrating work into systems that can handle
-            themselves.
+            I’m Lakshya, an AI and automation engineer at Allies Interactive.
+            My work spans the model or agent, the APIs it relies on, and the
+            interfaces people use to get work done.
           </p>
           <div className="flex justify-center md:justify-end">
-            <div className="relative w-56 h-56 md:w-72 md:h-72 rounded-full border-2 border-copper overflow-hidden bg-panel">
+            <div className="relative w-56 h-56 md:w-72 md:h-72 rounded-lg border border-steel overflow-hidden bg-panel">
               <Image
-                src="/Portfolio/profile.png"
+                src="/Portfolio/profile.webp"
                 alt="Lakshya"
                 fill
                 className="object-cover"

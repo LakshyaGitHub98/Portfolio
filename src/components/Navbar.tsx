@@ -1,79 +1,74 @@
 "use client";
 
-import { useState } from "react";
-
-const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Stack", href: "#stack" },
-  { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "Contact", href: "#contact" },
-];
+import { useEffect, useRef, useState } from "react";
+import { chapterLinks, sections } from "@/data/sections";
+import ResumeExport from "@/components/ResumeExport";
 
 export default function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [active, setActive] = useState<string>("hero");
+  const progress = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const elements = sections.map(({ id }) => document.getElementById(id));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progress.current?.style.setProperty("--progress", String(ratio));
+      let section: string = "hero";
+      for (const element of elements) {
+        if (element && element.getBoundingClientRect().top <= window.innerHeight * 0.42) {
+          section = element.id;
+        }
+      }
+      setActive(ratio >= 0.999 ? "contact" : section === "stack" ? "engineering" : section);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const resize = new ResizeObserver(schedule);
+    resize.observe(document.body);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+    return () => {
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+
+  const links = chapterLinks.map(({ id, label }) => (
+    <li key={id}>
+      <a href={`#${id}`} aria-current={active === id ? "location" : undefined}
+        onClick={() => { if (menu.current) menu.current.open = false; }}>
+        {label}
+      </a>
+    </li>
+  ));
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-void/90 backdrop-blur-sm border-b border-steel">
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="#hero" className="font-display text-lg font-semibold text-bone">
-          Lakshya
-        </a>
-
-        {/* Desktop links */}
-        <ul className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className="text-sm text-fog hover:text-copper transition-colors duration-200"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        {/* Mobile hamburger */}
-        <button
-          className="md:hidden flex flex-col gap-1.5 p-2"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle navigation"
-        >
-          <span
-            className={`block w-5 h-px bg-bone transition-transform duration-200 ${
-              mobileOpen ? "rotate-45 translate-y-[3.5px]" : ""
-            }`}
-          />
-          <span
-            className={`block w-5 h-px bg-bone transition-opacity duration-200 ${
-              mobileOpen ? "opacity-0" : ""
-            }`}
-          />
-          <span
-            className={`block w-5 h-px bg-bone transition-transform duration-200 ${
-              mobileOpen ? "-rotate-45 -translate-y-[3.5px]" : ""
-            }`}
-          />
-        </button>
-      </div>
-
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <ul className="md:hidden border-t border-steel bg-void px-6 py-4 flex flex-col gap-4">
-          {navLinks.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="text-sm text-fog hover:text-copper transition-colors duration-200"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </nav>
+    <header className="site-header">
+      <nav aria-label="Main navigation" className="site-nav">
+        <a className="wordmark" href="#hero">Lakshya<span>.</span></a>
+        <ul className="desktop-links">{links}</ul>
+        <div className="nav-actions">
+          <ResumeExport compact />
+          <details className="mobile-menu" ref={menu} onKeyDown={(event) => {
+            if (event.key === "Escape" && menu.current?.open) {
+              menu.current.open = false;
+              menu.current.querySelector("summary")?.focus();
+            }
+          }}>
+            <summary>Menu</summary>
+            <ul>{links}</ul>
+          </details>
+        </div>
+      </nav>
+      <div className="reading-progress" ref={progress} aria-hidden="true" />
+    </header>
   );
 }

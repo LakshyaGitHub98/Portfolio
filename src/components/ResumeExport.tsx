@@ -117,7 +117,7 @@ function buildResumeHTML(): string {
 </html>`;
 }
 
-export default function ResumeExport() {
+export default function ResumeExport({ compact = false }: { compact?: boolean }) {
   const handleCompile = () => {
     const html = buildResumeHTML();
     const win = window.open("", "_blank");
@@ -131,12 +131,11 @@ export default function ResumeExport() {
 
   return (
     <button
+      type="button"
       onClick={handleCompile}
-      className="mt-4 inline-flex items-center gap-2 px-4 py-2 text-sm font-mono tracking-wide border border-steel rounded text-fog hover:border-copper hover:text-bone transition-colors"
-      aria-label="Compile and print resume as PDF"
+      className={compact ? "nav-resume" : "resume-button"}
     >
-      <span className="text-[0.65rem]">&#9654;</span>
-      Compile Resume
+      {compact ? "Résumé" : "Print résumé"}
     </button>
   );
 }

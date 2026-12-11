@@ -7,12 +7,15 @@ export interface Project {
   problem: string;
   approach: string;
   result: string;
+  codeUrl: string;
+  flow?: string[];
   pipeline?: { step: string; detail: string }[];
 }
 
 export const projects: Project[] = [
   {
     name: "DiaPredict",
+    codeUrl: "https://github.com/LakshyaGitHub98/DiaPredict",
     category: "AI / Machine Learning",
     tagline: "AI-based diabetes risk prediction system",
     stack: ["Python", "Scikit-learn", "Pandas", "NumPy"],
@@ -30,8 +33,10 @@ export const projects: Project[] = [
   },
   {
     name: "NoteVault",
+    codeUrl: "https://github.com/LakshyaGitHub98/NoteVault_frontend",
     category: "Full-Stack Platform",
     tagline: "Cloud-synced notes platform",
+    flow: ["Flutter app", "Express API", "MongoDB sync"],
     stack: ["Flutter", "Node.js", "Express", "MongoDB", "JWT"],
     description:
       "Cross-platform notes app with authentication, cloud synchronization, REST APIs, and a modular Node/Express backend.",
@@ -41,8 +46,10 @@ export const projects: Project[] = [
   },
   {
     name: "URL Shortener",
+    codeUrl: "https://github.com/LakshyaGitHub98/Url-Shortner",
     category: "Backend Service",
     tagline: "URL management & analytics system",
+    flow: ["Short link", "Resolve and redirect", "Record visit"],
     stack: ["Node.js", "Express", "MongoDB"],
     description:
       "Short-link generation service with REST APIs, persistent storage, redirect handling, and visit-tracking analytics.",

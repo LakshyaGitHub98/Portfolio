@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { skillCategories } from "@/data/skills";
-import { useSystemLog } from "@/hooks/useSystemLog";
+import { projects } from "@/data/projects";
+import { projectSlug } from "@/lib/utils";
 
 const DESCRIPTIONS: Record<string, string> = {
   Python: "Primary language for ML pipelines and backend services.",
@@ -49,32 +50,40 @@ const DESCRIPTIONS: Record<string, string> = {
 
 export default function ArchitectureDiagram() {
   const [active, setActive] = useState<string | null>(null);
-  const { logEvent } = useSystemLog();
 
   return (
-    <div className="mt-10 space-y-8">
-      {skillCategories.map((cat) => (
-        <div key={cat.name}>
-          <h3 className="text-fog text-sm font-mono uppercase tracking-wider mb-3">{cat.name}</h3>
+    <div className="mt-8 grid gap-6 md:grid-cols-2">
+      {skillCategories.map((category) => (
+        <div key={category.name}>
+          <h3 className="mb-2 text-base">{category.name}</h3>
           <div className="flex flex-wrap gap-2">
-            {cat.skills.map((skill) => (
-              <button
-                key={`${cat.name}-${skill}`}
-                onClick={() => {
-                  const next = active === skill ? null : skill;
-                  setActive(next);
-                  if (next) logEvent(`stack node inspected: ${next}`);
-                }}
-                className={`px-3 py-1 text-sm border rounded bg-panel transition-colors ${active === skill ? "border-copper text-copper" : "border-steel text-fog hover:border-copper hover:text-copper"}`}
-                aria-pressed={active === skill}
-              >
-                {skill}
-              </button>
-            ))}
+            {category.skills.map((skill) => {
+              const id = `${category.name}-${skill}`;
+              return (
+                <button key={id} type="button" aria-pressed={active === id}
+                  onClick={() => setActive(active === id ? null : id)}
+                  className="rounded border border-steel bg-panel px-3 py-1 text-sm text-fog hover:text-copper aria-pressed:text-copper">
+                  {skill}
+                </button>
+              );
+            })}
           </div>
-          {active && skillCategories.find((c) => c.name === cat.name)?.skills.includes(active) && DESCRIPTIONS[active] && (
-            <p className="mt-3 text-sm leading-relaxed text-fog border-l-2 border-copper pl-3" role="status" aria-live="polite">{DESCRIPTIONS[active]}</p>
-          )}
+          {category.skills.map((skill) => {
+            if (active !== `${category.name}-${skill}`) return null;
+            const related = projects.filter(({ stack }) => stack.includes(skill));
+            return (
+              <div key={skill} className="mt-3 text-sm text-fog">
+                <p>{DESCRIPTIONS[skill]}</p>
+                {related.length > 0 && (
+                  <ul className="mt-2 flex flex-wrap gap-3">
+                    {related.map(({ name }) => (
+                      <li key={name}><a href={`#project-${projectSlug(name)}`} className="text-copper underline">{name}</a></li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
         </div>
       ))}
     </div>
